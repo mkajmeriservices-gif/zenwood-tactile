@@ -39,7 +39,7 @@ jobs:
           gradle_path = "android/app/build.gradle"
           with open(gradle_path, "r") as f:
               g = f.read()
-          g = g.replace("dependencies {", "dependencies {\n    implementation \"com.startapp:inapp-sdk:5.+\"")
+          g = g.replace("dependencies {", "dependencies {\n    implementation \"com.startapp:inapp-sdk:5.0.2\"")
           with open(gradle_path, "w") as f:
               f.write(g)
 
