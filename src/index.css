@@ -1,0 +1,212 @@
+@import "tailwindcss";
+
+@layer base {
+  :root,
+  .theme-classic {
+    --zw-bg-top: #f6f3ec;
+    --zw-bg-mid: #f3efe6;
+    --zw-bg-bot: #ece5d8;
+    --zw-glow-a: rgba(255, 252, 245, 0.85);
+    --zw-glow-b: rgba(214, 201, 180, 0.42);
+    --zw-text: #2c241e;
+    --zw-text-soft: #6e6054;
+    --zw-text-muted: #8c7b6b;
+    --zw-pill-bg: rgba(255, 252, 247, 0.72);
+    --zw-pill-border: rgba(110, 96, 84, 0.14);
+    --zw-pill-shadow: rgba(60, 45, 30, 0.08);
+    --zw-pill-highlight: rgba(255, 255, 255, 0.9);
+    --zw-modal-bg: rgba(246, 242, 234, 0.84);
+    --zw-modal-border: rgba(255, 255, 255, 0.72);
+    --zw-modal-shadow: rgba(44, 36, 30, 0.18);
+    --zw-modal-highlight: rgba(255, 255, 255, 0.85);
+    --zw-track-bg: rgba(186, 173, 152, 0.42);
+    --zw-surface-soft: rgba(226, 217, 200, 0.85);
+    --zw-surface-hover: rgba(219, 208, 188, 0.95);
+    --zw-banner-bg: rgba(234, 227, 213, 0.92);
+    --zw-banner-border: #d6cbb8;
+    --zw-banner-badge: #ddd3c0;
+    --zw-cta-top: #40342b;
+    --zw-cta-bot: #2c241e;
+    --zw-cta-text: #f9f5ec;
+  }
+
+  .theme-walnut {
+    --zw-bg-top: #26201a;
+    --zw-bg-mid: #1e1915;
+    --zw-bg-bot: #16120f;
+    --zw-glow-a: rgba(96, 74, 52, 0.34);
+    --zw-glow-b: rgba(14, 10, 8, 0.65);
+    --zw-text: #f5ede0;
+    --zw-text-soft: #c2b29e;
+    --zw-text-muted: #9c8c79;
+    --zw-pill-bg: rgba(54, 44, 35, 0.78);
+    --zw-pill-border: rgba(245, 224, 188, 0.14);
+    --zw-pill-shadow: rgba(0, 0, 0, 0.35);
+    --zw-pill-highlight: rgba(255, 236, 204, 0.12);
+    --zw-modal-bg: rgba(42, 34, 27, 0.88);
+    --zw-modal-border: rgba(245, 224, 188, 0.14);
+    --zw-modal-shadow: rgba(0, 0, 0, 0.48);
+    --zw-modal-highlight: rgba(255, 236, 204, 0.14);
+    --zw-track-bg: rgba(255, 232, 198, 0.14);
+    --zw-surface-soft: rgba(68, 54, 43, 0.9);
+    --zw-surface-hover: rgba(84, 67, 53, 0.95);
+    --zw-banner-bg: rgba(28, 23, 19, 0.96);
+    --zw-banner-border: rgba(245, 224, 188, 0.12);
+    --zw-banner-badge: #3b3026;
+    --zw-cta-top: #e8b853;
+    --zw-cta-bot: #cf9627;
+    --zw-cta-text: #221b15;
+  }
+
+  .theme-jade {
+    --zw-bg-top: #eef4f0;
+    --zw-bg-mid: #e6efe9;
+    --zw-bg-bot: #d8e5dd;
+    --zw-glow-a: rgba(248, 255, 250, 0.82);
+    --zw-glow-b: rgba(164, 194, 178, 0.36);
+    --zw-text: #1c2c25;
+    --zw-text-soft: #486357;
+    --zw-text-muted: #678275;
+    --zw-pill-bg: rgba(248, 253, 250, 0.78);
+    --zw-pill-border: rgba(38, 72, 58, 0.14);
+    --zw-pill-shadow: rgba(24, 48, 38, 0.09);
+    --zw-pill-highlight: rgba(255, 255, 255, 0.92);
+    --zw-modal-bg: rgba(238, 245, 240, 0.86);
+    --zw-modal-border: rgba(255, 255, 255, 0.76);
+    --zw-modal-shadow: rgba(22, 46, 36, 0.22);
+    --zw-modal-highlight: rgba(255, 255, 255, 0.88);
+    --zw-track-bg: rgba(44, 82, 66, 0.18);
+    --zw-surface-soft: rgba(208, 224, 214, 0.88);
+    --zw-surface-hover: rgba(194, 214, 202, 0.96);
+    --zw-banner-bg: rgba(222, 234, 226, 0.94);
+    --zw-banner-border: #bfd2c6;
+    --zw-banner-badge: #ccdcd2;
+    --zw-cta-top: #325d4c;
+    --zw-cta-bot: #224236;
+    --zw-cta-text: #f3f9f5;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    background-color: var(--zw-bg-mid);
+    color: var(--zw-text);
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none;
+  }
+}
+
+.font-display {
+  font-family: "Outfit", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+.linen-backdrop {
+  background:
+    radial-gradient(ellipse 85% 60% at 50% 18%, var(--zw-glow-a) 0%, transparent 68%),
+    radial-gradient(ellipse 70% 55% at 50% 92%, var(--zw-glow-b) 0%, transparent 70%),
+    linear-gradient(180deg, var(--zw-bg-top) 0%, var(--zw-bg-mid) 55%, var(--zw-bg-bot) 100%);
+  color: var(--zw-text);
+  transition: background 280ms ease, color 220ms ease;
+}
+
+.frosted-modal {
+  background: var(--zw-modal-bg);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--zw-modal-border);
+  box-shadow:
+    0 24px 60px var(--zw-modal-shadow),
+    0 6px 18px rgba(0, 0, 0, 0.08),
+    inset 0 1px 0 var(--zw-modal-highlight);
+}
+
+.hud-pill {
+  background: var(--zw-pill-bg);
+  color: var(--zw-text);
+  box-shadow:
+    0 2px 8px var(--zw-pill-shadow),
+    inset 0 1px 0 var(--zw-pill-highlight);
+  border: 1px solid var(--zw-pill-border);
+}
+
+.hud-pill:active {
+  transform: scale(0.96);
+}
+
+.primary-cta {
+  background: linear-gradient(180deg, var(--zw-cta-top) 0%, var(--zw-cta-bot) 100%);
+  color: var(--zw-cta-text);
+  box-shadow:
+    0 10px 22px rgba(24, 18, 12, 0.24),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22);
+}
+
+.streak-badge {
+  background: linear-gradient(135deg, #f5c34a 0%, #e08234 100%);
+  color: #261b12;
+  box-shadow:
+    0 0 16px rgba(238, 164, 52, 0.56),
+    0 4px 10px rgba(186, 102, 24, 0.28),
+    inset 0 1px 0 rgba(255, 248, 224, 0.78);
+  animation: streakPop 320ms cubic-bezier(0.22, 1.4, 0.36, 1) both, streakGlow 1.8s ease-in-out infinite 320ms;
+}
+
+@keyframes streakPop {
+  0% {
+    opacity: 0;
+    transform: scale(0.55);
+  }
+  70% {
+    transform: scale(1.12);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes streakGlow {
+  0%, 100% {
+    box-shadow:
+      0 0 14px rgba(238, 164, 52, 0.48),
+      0 4px 10px rgba(186, 102, 24, 0.26),
+      inset 0 1px 0 rgba(255, 248, 224, 0.78);
+  }
+  50% {
+    box-shadow:
+      0 0 22px rgba(244, 178, 56, 0.78),
+      0 4px 12px rgba(196, 106, 22, 0.36),
+      inset 0 1px 0 rgba(255, 250, 230, 0.92);
+  }
+}
+
+@keyframes modalEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-modal-enter {
+  animation: modalEnter 220ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-modal-enter,
+  .streak-badge {
+    animation: none;
+  }
+}

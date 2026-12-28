@@ -1,0 +1,6 @@
+{
+  "name": "ZenWood: Tactile Block Puzzle",
+  "description": "A calm, tactile Scandinavian wood block puzzle inspired by Apple Arcade and Woodoku with carved 3D blocks, 9x9 grid clears, and synthesized marimba audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
