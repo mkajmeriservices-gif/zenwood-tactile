@@ -1,4 +1,4 @@
-name: Build Android APK
+name: Build Signed Release APK with Start.io
 on:
   workflow_dispatch:
   push:
@@ -33,14 +33,91 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Build Debug APK
+      - name: Inject Start.io SDK & Ads Bridge
         run: |
-          cd android
-          chmod +x gradlew
-          ./gradlew assembleDebug
+          python3 -c '
+          gradle_path = "android/app/build.gradle"
+          with open(gradle_path, "r") as f:
+              g = f.read()
+          g = g.replace("dependencies {", "dependencies {\n    implementation \"com.startapp:inapp-sdk:5.+\"")
+          with open(gradle_path, "w") as f:
+              f.write(g)
 
-      - name: Upload APK
+          main_act = "android/app/src/main/java/com/zenwood/tactile/MainActivity.java"
+          code = """package com.zenwood.tactile;
+
+          import android.os.Bundle;
+          import android.view.Gravity;
+          import android.view.ViewGroup;
+          import android.webkit.JavascriptInterface;
+          import android.widget.FrameLayout;
+          import com.getcapacitor.BridgeActivity;
+          import com.startapp.sdk.ads.banner.Banner;
+          import com.startapp.sdk.adsbase.Ad;
+          import com.startapp.sdk.adsbase.StartAppAd;
+          import com.startapp.sdk.adsbase.StartAppSDK;
+          import com.startapp.sdk.adsbase.adlisteners.AdEventListener;
+
+          public class MainActivity extends BridgeActivity {
+              private StartAppAd rewardedAd;
+
+              @Override
+              public void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  StartAppSDK.init(this, "211203175", false);
+                  StartAppAd.disableSplash();
+
+                  rewardedAd = new StartAppAd(this);
+                  rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO);
+
+                  FrameLayout rootView = findViewById(android.R.id.content);
+                  Banner startAppBanner = new Banner(this);
+                  FrameLayout.LayoutParams bannerParams = new FrameLayout.LayoutParams(
+                      ViewGroup.LayoutParams.WRAP_CONTENT,
+                      ViewGroup.LayoutParams.WRAP_CONTENT,
+                      Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
+                  );
+                  rootView.addView(startAppBanner, bannerParams);
+
+                  this.bridge.getWebView().addJavascriptInterface(new Object() {
+                      @JavascriptInterface
+                      public void showRewardedAd() {
+                          runOnUiThread(() -> {
+                              rewardedAd.setVideoListener(() -> {
+                                  bridge.getWebView().evaluateJavascript("if(window.onAdRewardedCallback) window.onAdRewardedCallback();", null);
+                                  rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO);
+                              });
+                              rewardedAd.showAd(new AdEventListener() {
+                                  @Override
+                                  public void onReceiveAd(Ad ad) {}
+                                  @Override
+                                  public void onFailedToReceiveAd(Ad ad) {
+                                      bridge.getWebView().evaluateJavascript("if(window.onAdRewardedCallback) window.onAdRewardedCallback();", null);
+                                      rewardedAd.loadAd(StartAppAd.AdMode.REWARDED_VIDEO);
+                                  }
+                              });
+                          });
+                      }
+                  }, "AndroidAds");
+              }
+          }
+          """
+          with open(main_act, "w") as f:
+              f.write(code)
+          '
+
+      - name: Generate Keystore & Build Signed Release APK
+        run: |
+          cd android/app
+          keytool -genkey -v -keystore zenwood-release.keystore -alias zenwood -keyalg RSA -keysize 2048 -validity 10000 -storepass zenwood123 -keypass zenwood123 -dname "CN=ZenWood, OU=Games, O=ZenWoodStudio, L=Karachi, S=Sindh, C=PK"
+          cd ..
+          chmod +x gradlew
+          ./gradlew assembleRelease
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/zipalign -v -p 4 app/build/outputs/apk/release/app-release-unsigned.apk app/build/outputs/apk/release/app-release-aligned.apk
+          $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | tail -n 1)/apksigner sign --ks app/zenwood-release.keystore --ks-pass pass:zenwood123 --key-pass pass:zenwood123 --out app/build/outputs/apk/release/ZenWood-Puzzle-Signed.apk app/build/outputs/apk/release/app-release-aligned.apk
+
+      - name: Upload Signed Release APK
         uses: actions/upload-artifact@v4
         with:
-          name: ZenWood-Puzzle-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: ZenWood-Puzzle-Signed-APK
+          path: android/app/build/outputs/apk/release/ZenWood-Puzzle-Signed.apk
