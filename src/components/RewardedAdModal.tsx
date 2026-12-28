@@ -1,112 +1,92 @@
-import { useEffect, useState } from 'react';
-import { Play, Sparkles, X } from 'lucide-react';
-import { AdPurpose } from '../game/types';
+import React, { useState, useEffect } from 'react';
+import { Play, X, Sparkles } from 'lucide-react';
 
 interface RewardedAdModalProps {
-  purpose: AdPurpose;
-  onComplete: () => void;
-  onCancel: () => void;
+  isOpen: boolean;
+  title: string;
+  description: string;
+  onRewardEarned: () => void;
+  onClose: () => void;
 }
 
-const AD_DURATION_MS = 2800;
-
-export function RewardedAdModal({ purpose, onComplete, onCancel }: RewardedAdModalProps) {
-  const [progress, setProgress] = useState(0);
-  const [done, setDone] = useState(false);
+export const RewardedAdModal: React.FC<RewardedAdModalProps> = ({
+  isOpen,
+  title,
+  description,
+  onRewardEarned,
+  onClose,
+}) => {
+  const [watching, setWatching] = useState(false);
+  const [countdown, setCountdown] = useState(3);
 
   useEffect(() => {
-    const start = performance.now();
-    let raf = 0;
-    let finishTimer = 0;
+    if (!isOpen) {
+      setWatching(false);
+      setCountdown(3);
+    }
+  }, [isOpen]);
 
-    const tick = (now: number) => {
-      const elapsed = now - start;
-      const pct = Math.min(1, elapsed / AD_DURATION_MS);
-      setProgress(pct);
-      if (pct < 1) {
-        raf = requestAnimationFrame(tick);
-      } else {
-        setDone(true);
-        finishTimer = window.setTimeout(() => {
-          onComplete();
-        }, 420);
-      }
-    };
+  useEffect(() => {
+    if (!watching) return;
+    if (countdown <= 0) {
+      setWatching(false);
+      onRewardEarned();
+      return;
+    }
+    const timer = setTimeout(() => setCountdown((c) => c - 1), 1000);
+    return () => clearTimeout(timer);
+  }, [watching, countdown, onRewardEarned]);
 
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.clearTimeout(finishTimer);
-    };
-  }, [onComplete]);
+  if (!isOpen) return null;
 
-  const title =
-    purpose === 'second_chance'
-      ? 'Clearing Center 3×3'
-      : purpose === 'unlock_jade'
-        ? 'Unlocking Emerald Jade'
-        : 'Refreshing Tray';
-  const rewardLabel =
-    purpose === 'second_chance'
-      ? 'Second chance ready'
-      : purpose === 'unlock_jade'
-        ? 'Emerald Jade theme unlocked'
-        : 'Fresh wooden blocks ready';
-  const remainingSec = Math.max(0, Math.ceil(((1 - progress) * AD_DURATION_MS) / 1000));
+  const handleWatchAd = () => {
+    const win = window as any;
+    if (win.AndroidAds && typeof win.AndroidAds.showRewardedAd === 'function') {
+      win.onAdRewardedCallback = () => {
+        setWatching(false);
+        onRewardEarned();
+      };
+      win.AndroidAds.showRewardedAd();
+    } else {
+      setWatching(true);
+    }
+  };
 
   return (
-    <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-5 bg-black/42"
-      role="dialog"
-      aria-modal="true"
-      aria-label="Rewarded sponsor clip"
-    >
-      <div className="frosted-modal animate-modal-enter w-full max-w-[332px] rounded-3xl p-6 text-center relative">
-        <button
-          type="button"
-          onClick={onCancel}
-          className="absolute top-3.5 right-3.5 w-8 h-8 rounded-full flex items-center justify-center text-[var(--zw-text-soft)] hover:bg-black/10 transition-colors cursor-pointer"
-          aria-label="Close ad"
-        >
-          <X className="w-4 h-4" />
-        </button>
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-sm p-4">
+      <div className="relative w-full max-w-sm rounded-3xl bg-[#FBF8F1] p-6 shadow-2xl border border-[#E2D9C8] text-[#2C241E]">
+        {!watching && (
+          <button
+            onClick={onClose}
+            className="absolute top-4 right-4 p-2 rounded-full text-[#8C7B6B] hover:bg-[#EFE9DC]"
+          >
+            <X className="w-5 h-5" />
+          </button>
+        )}
 
-        <div
-          className="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center shadow-inner mb-4"
-          style={{
-            backgroundColor: purpose === 'unlock_jade' ? 'rgba(62, 118, 96, 0.2)' : 'var(--zw-surface-soft)',
-          }}
-        >
-          {purpose === 'unlock_jade' ? (
-            <Sparkles className="w-6 h-6 text-[#4A8A6E]" />
+        <div className="flex flex-col items-center text-center">
+          <div className="w-14 h-14 rounded-2xl bg-[#E0A938]/20 flex items-center justify-center mb-4">
+            <Sparkles className="w-7 h-7 text-[#C88A1E]" />
+          </div>
+
+          <h3 className="text-xl font-bold mb-2">{title}</h3>
+          <p className="text-sm text-[#6E5D4F] mb-6">{description}</p>
+
+          {watching ? (
+            <div className="w-full py-4 rounded-2xl bg-[#2C241E] text-[#FBF8F1] font-semibold">
+              Loading Reward... {countdown}s
+            </div>
           ) : (
-            <Play className="w-6 h-6 text-[#C4821A] fill-[#E0A938]" />
+            <button
+              onClick={handleWatchAd}
+              className="w-full py-3.5 px-6 rounded-2xl bg-[#6B9080] hover:bg-[#5A7D6E] active:scale-95 transition text-white font-bold flex items-center justify-center gap-2 shadow-lg"
+            >
+              <Play className="w-5 h-5 fill-current" />
+              Watch Short Video
+            </button>
           )}
         </div>
-
-        <p className="text-xs font-medium text-[var(--zw-text-muted)] mb-1">
-          Rewarded Ad · {done ? 'Reward unlocked' : `${remainingSec}s remaining`}
-        </p>
-        <h2 className="font-display text-xl font-bold text-[var(--zw-text)]">{title}</h2>
-
-        <div
-          className="mt-5 w-full h-2.5 rounded-full overflow-hidden shadow-inner"
-          style={{ backgroundColor: 'var(--zw-track-bg)' }}
-        >
-          <div
-            className={`h-full rounded-full transition-[width] duration-75 ${
-              purpose === 'unlock_jade'
-                ? 'bg-gradient-to-r from-[#4A7C6A] to-[#E0B556]'
-                : 'bg-gradient-to-r from-[#D98A4E] to-[#E0A938]'
-            }`}
-            style={{ width: `${Math.round(progress * 100)}%` }}
-          />
-        </div>
-
-        <p className="mt-4 text-xs text-[var(--zw-text-soft)]">
-          {done ? rewardLabel : 'Simulated AdMob rewarded video slot'}
-        </p>
       </div>
     </div>
   );
-}
+};
