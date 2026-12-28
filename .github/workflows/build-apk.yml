@@ -21,10 +21,19 @@ jobs:
           distribution: 'temurin'
           java-version: '17'
 
-      - name: Install & Build Web App
+      - name: Hide Dummy HTML Ad Banner & Build Web App
         run: |
           npm install --legacy-peer-deps
           npm run build
+          python3 -c '
+          html_path = "dist/index.html"
+          with open(html_path, "r") as f:
+              h = f.read()
+          style_fix = "<style>[class*=\"ad\"], [id*=\"ad\"] { opacity: 0 !important; pointer-events: none !important; }</style></head>"
+          h = h.replace("</head>", style_fix)
+          with open(html_path, "w") as f:
+              f.write(h)
+          '
 
       - name: Setup Capacitor & Android
         run: |
@@ -33,7 +42,7 @@ jobs:
           npx cap add android
           npx cap sync android
 
-      - name: Inject Start.io SDK & Ads Bridge
+      - name: Inject Start.io SDK, Permissions & Ads Bridge
         run: |
           python3 -c '
           gradle_path = "android/app/build.gradle"
@@ -42,6 +51,17 @@ jobs:
           g = g.replace("dependencies {", "dependencies {\n    implementation \"com.startapp:inapp-sdk:5.0.2\"")
           with open(gradle_path, "w") as f:
               f.write(g)
+
+          manifest_path = "android/app/src/main/AndroidManifest.xml"
+          with open(manifest_path, "r") as f:
+              m = f.read()
+          perms = """<uses-permission android:name="android.permission.INTERNET" />
+          <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+          <uses-permission android:name="com.google.android.gms.permission.AD_ID" />"""
+          if "android.permission.INTERNET" not in m:
+              m = m.replace("<application", perms + "\n    <application")
+          with open(manifest_path, "w") as f:
+              f.write(m)
 
           main_act = "android/app/src/main/java/com/zenwood/tactile/MainActivity.java"
           code = """package com.zenwood.tactile;
@@ -73,11 +93,12 @@ jobs:
                   FrameLayout rootView = findViewById(android.R.id.content);
                   Banner startAppBanner = new Banner(this);
                   FrameLayout.LayoutParams bannerParams = new FrameLayout.LayoutParams(
-                      ViewGroup.LayoutParams.WRAP_CONTENT,
+                      ViewGroup.LayoutParams.MATCH_PARENT,
                       ViewGroup.LayoutParams.WRAP_CONTENT,
                       Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL
                   );
                   rootView.addView(startAppBanner, bannerParams);
+                  startAppBanner.loadAd();
 
                   this.bridge.getWebView().addJavascriptInterface(new Object() {
                       @JavascriptInterface
