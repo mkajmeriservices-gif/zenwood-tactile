@@ -29,7 +29,7 @@ jobs:
       - name: Setup Capacitor & Android
         run: |
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6 --legacy-peer-deps
-          npx cap init "ZenWood Puzzle" "com.zenwood.tactile" --web-dir=dist
+          echo '{"appId":"com.zenwood.tactile","appName":"ZenWood Puzzle","webDir":"dist"}' > capacitor.config.json
           npx cap add android
           npx cap sync android
 
